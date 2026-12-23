@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17151d">
+  <title>Little Dream — Lo-fi Pastel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #29243b;
+      --cream: #f7e8d5;
+      --pink: #f4bfd0;
+      --blue: #27395e;
+      --yellow: #f7d96c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 20%, #302838 0, transparent 48%),
+        #17151d;
+      color: #f9f1e8;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    .player { width: min(100%, 980px); }
+
+    .heading {
+      display: flex;
+      align-items: end;
+      justify-content: flex-end;
+      gap: 16px;
+      margin: 0 2px 14px;
+    }
+
+    .scene-label {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid #625061;
+      border-radius: 999px;
+      color: #e6c6d1;
+      font-size: .72rem;
+      letter-spacing: .04em;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid #655468;
+      border-radius: 15px;
+      background: var(--cream);
+      box-shadow: 0 24px 80px #08070c99, 0 0 0 6px #ffffff08;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+    }
+
+    .scene.active { display: block; }
+
+    /* Scene 1: a warm desk and a tiny sleepy computer. */
+    .room {
+      background: linear-gradient(180deg, #f8e9dc 0 73%, #eccbc3 73% 100%);
+    }
+    .wall-glow {
+      position: absolute;
+      width: 38%; aspect-ratio: 1;
+      left: 31%; top: -40%;
+      border-radius: 50%;
+      background: #fff4df;
+      opacity: .8;
+    }
+    .wall-line {
+      position: absolute;
+      left: 0; right: 0; top: 73%;
+      height: 2px;
+      background: #dcbab7;
+    }
+    .window {
+      position: absolute;
+      left: 7%; top: 12%;
+      width: 19%; height: 37%;
+      border: clamp(5px, 1vw, 10px) solid #d39e9e;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #b9dbe0, #e0e9dc 62%, #f6d5bd);
+      box-shadow: inset 0 0 0 2px #f7e5d6;
+    }
+    .window::before, .window::after {
+      content: "";
+      position: absolute;
+      background: #d39e9e;
+    }
+    .window::before { width: 5px; top: 0; bottom: 0; left: 50%; }
+    .window::after { height: 5px; left: 0; right: 0; top: 51%; }
+    .curtain {
+      position: absolute;
+      top: 9%; width: 4%; height: 44%;
+      background: #e8aebe;
+      border-radius: 0 0 45% 45%;
+      opacity: .75;
+    }
+    .curtain.left { left: 5%; transform: rotate(4deg); }
+    .curtain.right { left: 24%; transform: rotate(-4deg); }
+    .calendar {
+      position: absolute;
+      right: 9%; top: 10%;
+      width: 14%; height: 22%;
+      padding-top: 5%;
+      border-radius: 5px;
+      background: #fff8eb;
+      box-shadow: 0 4px 0 #d9b8a8;
+      color: #c97d8d;
+      text-align: center;
+      font-family: Georgia, serif;
+      font-size: clamp(9px, 1.4vw, 18px);
+    }
+    .calendar::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 22%;
+      border-radius: 5px 5px 0 0;
+      background: #e8a5ae;
+    }
+    .calendar small {
+      display: block;
+      margin-top: 2%;
+      color: #aa9390;
+      font: 600 clamp(5px, .7vw, 9px) "Trebuchet MS", sans-serif;
+      letter-spacing: .12em;
+    }
+    .plant {
+      position: absolute;
+      left: 7%; bottom: 26%;
+      width: 14%; height: 30%;
+      transform-origin: 50% 100%;
+    }
+    .pot {
+      position: absolute;
+      left: 28%; bottom: 0;
+      width: 45%; height: 36%;
+      background: #d98f82;
+      clip-path: polygon(8% 0, 92% 0, 78% 100%, 22% 100%);
+      border-radius: 0 0 6px 6px;
+    }
+    .pot::before {
+      content: "";
+      position: absolute;
+      left: -4%; top: 0;
+      width: 108%; height: 15%;
+      border-radius: 4px;
+      background: #efb3a0;
+    }
+    .stem {
+      position: absolute;
+      left: 49%; bottom: 27%;
+      width: 3px; height: 61%;
+      background: #66836b;
+      transform: rotate(4deg);
+    }
+    .leaf {
+      position: absolute;
+      width: 34%; height: 23%;
+      border-radius: 100% 0 100% 0;
+      background: #87a987;
+    }
+    .leaf.l1 { left: 18%; bottom: 56%; transform: rotate(28deg); }
+    .leaf.l2 { left: 51%; bottom: 67%; transform: rotate(-50deg) scaleX(-1); }
+    .leaf.l3 { left: 9%; bottom: 77%; transform: rotate(5deg); }
+    .leaf.l4 { left: 55%; bottom: 44%; transform: rotate(-42deg) scaleX(-1); }
+    .pot-table {
+      position: absolute;
+      left: 2%; bottom: 21%;
+      width: 23%; height: 5%;
+      border-radius: 4px;
+      background: #bd8c80;
+    }
+    .desk {
+      position: absolute;
+      left: 0; right: 0; bottom: 12%;
+      height: 10%;
+      background: linear-gradient(#d49f8c 0 23%, #bc8376 23% 100%);
+      box-shadow: 0 8px 0 #aa746e;
+    }
+    .desk::after {
+      content: "";
+      position: absolute;
+      left: 10%; right: 10%; top: 100%;
+      height: 18%;
+      background: #aa746e;
+    }
+    .cat-chair {
+      position: absolute;
+      left: 76%; bottom: 3%;
+      width: 18%; height: 43%;
+      border: 5px solid #bd8289;
+      border-bottom: 0;
+      border-radius: 38% 38% 8px 8px;
+      background: #d99da0;
+    }
+    .desk-cat {
+      position: absolute;
+      left: 78%; bottom: 0;
+      width: 17%; height: 56%;
+    }
+    .desk-cat-body {
+      position: absolute;
+      left: 16%; bottom: 4%;
+      width: 77%; height: 54%;
+      border-radius: 48% 48% 36% 42%;
+      background: #302b39;
+      box-shadow: inset -7px -5px #25232e;
+    }
+    .desk-cat-tail {
+      position: absolute;
+      right: 0; bottom: 20%;
+      width: 43%; height: 40%;
+      border: 7px solid #302b39;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      transform: rotate(24deg);
+    }
+    .desk-cat-head {
+      position: absolute;
+      z-index: 2;
+      left: 18%; top: 13%;
+      width: 57%; height: 39%;
+      border-radius: 48% 48% 42% 44%;
+      background: #383242;
+      box-shadow: inset -4px -4px #292732;
+    }
+    .desk-cat-ear {
+      position: absolute;
+      top: -18%;
+      width: 37%; height: 43%;
+      background: #383242;
+      clip-path: polygon(0 100%, 22% 0, 100% 80%);
+    }
+    .desk-cat-ear.left { left: 2%; transform: rotate(-7deg); }
+    .desk-cat-ear.right { right: 0; transform: scaleX(-1) rotate(-8deg); }
+    .desk-cat-ear::after {
+      content: "";
+      position: absolute;
+      inset: 30% 24% 17%;
+      background: #b27e91;
+      clip-path: polygon(0 100%, 24% 0, 100% 80%);
+    }
+    .desk-cat-eye {
+      position: absolute;
+      top: 55%;
+      width: 20%; height: 7%;
+      border-bottom: 2px solid #e5c4b6;
+      border-radius: 50%;
+    }
+    .desk-cat-eye.left { left: 18%; }
+    .desk-cat-eye.right { right: 15%; }
+    .desk-cat-muzzle {
+      position: absolute;
+      left: 2%; top: 61%;
+      width: 27%; height: 17%;
+      border-radius: 50%;
+      background: #514351;
+    }
+    .desk-cat-nose {
+      position: absolute;
+      left: 7%; top: 63%;
+      width: 8%; height: 7%;
+      border-radius: 50%;
+      background: #e5a2ac;
+    }
+    .desk-cat-paw {
+      position: absolute;
+      z-index: 3;
+      left: 4%; top: 57%;
+      width: 39%; height: 13%;
+      border-radius: 50%;
+      background: #383242;
+      transform: rotate(12deg);
+    }
+    .desk-cat-paw::after {
+      content: "";
+      position: absolute;
+      right: 10%; top: 45%;
+      width: 25%; height: 2px;
+      background: #b79da8;
+      box-shadow: 0 4px #b79da8;
+    }
+    .monitor {
+      position: absolute;
+      left: 50%; bottom: 22%;
+      width: 36%; height: 49%;
+      transform: translateX(-50%);
+      border: clamp(5px, 1.15vw, 12px) solid #d8c6ad;
+      border-bottom-width: clamp(9px, 1.8vw, 19px);
+      border-radius: 13px 13px 8px 8px;
+      background: #e8d7bf;
+      box-shadow: 7px 8px 0 #b89c87, inset 0 0 0 2px #f6e8d3;
+    }
+    .screen {
+      position: absolute;
+      inset: 4% 5% 10%;
+      overflow: hidden;
+      border: 4px solid #b8a692;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #30466e, #1d2b4a);
+      box-shadow: inset 0 0 18px #0d1832;
+    }
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 4px);
+      pointer-events: none;
+    }
+    .face {
+      position: absolute;
+      left: 50%; top: 34%;
+      width: 27%; height: 33%;
+      transform: translateX(-50%);
+      border-radius: 45%;
+      background: #f0c4bd;
+      box-shadow: 0 0 22px #ffcbb333;
+    }
+    .eye {
+      position: absolute;
+      top: 44%; width: 15%; height: 4%;
+      border-radius: 5px;
+      background: #364263;
+      transition: height .12s, top .12s;
+    }
+    .eye.left { left: 24%; }
+    .eye.right { right: 24%; }
+    .mouth {
+      position: absolute;
+      left: 43%; top: 67%;
+      width: 14%; height: 6%;
+      border-bottom: 2px solid #a56d76;
+      border-radius: 0 0 50% 50%;
+    }
+    .blush {
+      position: absolute;
+      top: 62%; width: 18%; height: 8%;
+      border-radius: 50%;
+      background: #e9959b88;
+    }
+    .blush.left { left: 10%; }
+    .blush.right { right: 10%; }
+    .zzz {
+      position: absolute;
+      top: 22%; left: 67%;
+      color: #f4d988;
+      font-family: Georgia, serif;
+      font-size: clamp(15px, 3vw, 32px);
+      font-style: italic;
+      font-weight: 700;
+      text-shadow: 2px 2px #172340;
+    }
+    .monitor-base {
+      position: absolute;
+      left: 41%; bottom: 19%;
+      width: 18%; height: 5%;
+      border-radius: 0 0 50% 50%;
+      background: #cfbda7;
+    }
+    .monitor-base::after {
+      content: "";
+      position: absolute;
+      left: 24%; bottom: -34%;
+      width: 52%; height: 40%;
+      border-radius: 50%;
+      background: #bda992;
+    }
+    .note {
+      position: absolute;
+      z-index: 2;
+      left: 68%; bottom: 43%;
+      width: 10%; height: 14%;
+      padding: 1.8% 1%;
+      transform: rotate(7deg);
+      background: #fae7a5;
+      box-shadow: 2px 3px 4px #614c4355;
+    }
+    .note::before, .note::after {
+      content: "";
+      display: block;
+      height: 2px;
+      margin: 14% 0;
+      background: #bea97d;
+    }
+    .keyboard {
+      position: absolute;
+      left: 42%; bottom: 15%;
+      width: 22%; height: 5%;
+      border: 2px solid #c5b39f;
+      border-radius: 5px 5px 9px 9px;
+      background: repeating-linear-gradient(90deg, #e8d8c5 0 7%, #bba994 7% 8%);
+      box-shadow: 0 3px 0 #a77c70;
+    }
+    .books {
+      position: absolute;
+      right: 2%; bottom: 22%;
+      width: 11%; height: 16%;
+    }
+    .book {
+      position: absolute;
+      right: 0; bottom: 0;
+      width: 100%; height: 30%;
+      border-radius: 3px 5px 5px 3px;
+      background: #79918a;
+      border-left: 5px solid #d8c3a9;
+      box-shadow: 0 3px 0 #986f68;
+    }
+    .book:nth-child(2) { right: 5%; bottom: 34%; width: 93%; background: #d88883; }
+    .book:nth-child(3) { right: 1%; bottom: 68%; width: 98%; background: #e6c77e; }
+    .rug {
+      position: absolute;
+      left: 37%; bottom: 3%;
+      width: 34%; height: 8%;
+      border-radius: 50%;
+      background: #d89fa2;
+      opacity: .7;
+    }
+    .active .plant { animation: sway 3.2s ease-in-out infinite; }
+    .active .zzz { animation: float-up 2s ease-in-out infinite; }
+    .active .face { animation: face-glow 4s ease-in-out infinite; }
+    .active .eye { animation: blink 4s infinite; }
+
+    /* Scene 2: a sleepy cat rides on a gently moving pastel train. */
+    .cat-dream {
+      background: linear-gradient(180deg, #efbdcf 0%, #f7d1d1 62%, #f0c2c1 100%);
+    }
+    .dream-moon {
+      position: absolute;
+      right: 15%; top: 12%;
+      width: 11%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f9e6ad;
+      box-shadow: 0 0 45px #fff0bd88;
+    }
+    .cloud {
+      position: absolute;
+      width: 18%; height: 9%;
+      border-radius: 50%;
+      background: #fff1e5a8;
+      filter: blur(1px);
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      bottom: 20%;
+      width: 45%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: inherit;
+    }
+    .cloud::before { left: 18%; }
+    .cloud::after { right: 15%; width: 55%; }
+    .cloud.one { right: 12%; top: 22%; }
+    .cloud.two { left: 10%; bottom: 24%; transform: scale(.7); }
+    .landscape {
+      position: absolute;
+      inset: 43% 0 20%;
+      overflow: hidden;
+    }
+    .hill {
+      position: absolute;
+      bottom: 0;
+      width: 62%; height: 78%;
+      border-radius: 50% 50% 0 0;
+      background: #d7b6b8;
+    }
+    .hill.far { left: -12%; height: 68%; background: #dcaebc; }
+    .hill.near { right: -17%; height: 96%; background: #d2a3b2; }
+    .tree {
+      position: absolute;
+      bottom: 0;
+      width: 5%; height: 52%;
+      border-radius: 45% 45% 0 0;
+      background: #8c9b82;
+      transform-origin: 50% 100%;
+    }
+    .tree::before, .tree::after {
+      content: "";
+      position: absolute;
+      left: -65%;
+      width: 230%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #91a58a;
+    }
+    .tree::before { top: -38%; }
+    .tree::after { top: -74%; left: -40%; width: 180%; background: #a4b292; }
+    .tree.t1 { left: 13%; height: 55%; }
+    .tree.t2 { left: 78%; height: 43%; transform: scale(.8); }
+    .track-bed {
+      position: absolute;
+      left: 0; right: 0; bottom: 13%;
+      height: 11%;
+      border-top: 5px solid #8e6873;
+      border-bottom: 5px solid #8e6873;
+      background: repeating-linear-gradient(90deg, #c0948b 0 3%, #98717a 3% 4%);
+    }
+    .train {
+      position: absolute;
+      left: 10%; bottom: 17%;
+      width: 80%; height: 43%;
+      animation: train-roll 7s ease-in-out infinite;
+    }
+    .train-roof {
+      position: absolute;
+      z-index: 2;
+      left: 5%; top: 20%;
+      width: 87%; height: 12%;
+      border: 2px solid #d7dedc;
+      border-radius: 18px 18px 5px 5px;
+      background: linear-gradient(180deg, #fffdf5, #dce4e4);
+      box-shadow: 0 4px 0 #aabac2;
+    }
+    .train-body {
+      position: absolute;
+      left: 8%; top: 31%;
+      width: 84%; height: 57%;
+      overflow: hidden;
+      border: 4px solid #e4e8e4;
+      border-radius: 12px 24px 14px 14px;
+      background: linear-gradient(180deg, #fffdf5 0 72%, #dce3e3 72% 100%);
+      box-shadow: inset 0 -5px #c8d1d3, 0 5px 0 #869da8;
+    }
+    .train-body::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 18%;
+      height: 10%;
+      background: linear-gradient(180deg, #e45255 0 42%, #f5f0e8 42% 58%, #4b76a2 58% 100%);
+    }
+    .train-nose {
+      position: absolute;
+      z-index: 2;
+      right: 3%; top: 37%;
+      width: 20%; height: 49%;
+      clip-path: polygon(0 0, 70% 0, 100% 24%, 100% 77%, 77% 100%, 0 100%);
+      border-radius: 0 20px 12px 0;
+      background: linear-gradient(180deg, #fffdf5 0 72%, #dce3e3 72% 100%);
+      filter: drop-shadow(3px 4px 0 #869da8);
+    }
+    .train-cab-window {
+      position: absolute;
+      z-index: 3;
+      right: 5%; top: 42%;
+      width: 14%; height: 22%;
+      clip-path: polygon(0 0, 72% 0, 100% 100%, 0 100%);
+      border-radius: 5px;
+      background: linear-gradient(145deg, #45617c, #91c2cb 75%, #d9e6df);
+      box-shadow: inset 0 0 0 2px #edf1e8;
+    }
+    .train-window {
+      position: absolute;
+      z-index: 1;
+      top: 40%;
+      width: 13%; height: 28%;
+      border: 3px solid #e8eae2;
+      border-radius: 7px 7px 3px 3px;
+      background: linear-gradient(145deg, #354d69, #7baab8 72%, #c5d8d4);
+      box-shadow: inset 0 0 0 2px #9caeb1;
+    }
+    .train-window.w1 { left: 18%; }
+    .train-window.w2 { left: 36%; }
+    .train-window.w3 { left: 54%; }
+    .train-window.w4 { left: 72%; width: 9%; }
+    .train-window::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: #e8eae2;
+    }
+    .train-light {
+      position: absolute;
+      z-index: 3;
+      right: 4%; top: 66%;
+      width: 2.5%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff2b8;
+      box-shadow: 0 0 12px #fff0ad, inset 0 0 0 2px #e7e9dc;
+    }
+    .wheel {
+      position: absolute;
+      z-index: 3;
+      bottom: 0;
+      width: 10%; aspect-ratio: 1;
+      border: 4px solid #e4e8e4;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #dce4e0 0 18%, #71838b 19% 31%, transparent 32%),
+        repeating-conic-gradient(#46535d 0 12deg, #89979a 12deg 24deg);
+      box-shadow: inset 0 0 0 3px #788a92, 0 4px #647780;
+      animation: wheel-turn 1.6s linear infinite;
+    }
+    .wheel.w1 { left: 18%; }
+    .wheel.w2 { left: 45%; }
+    .wheel.w3 { left: 72%; }
+    .sleeping-cat {
+      position: absolute;
+      z-index: 4;
+      left: 39%; top: -5%;
+      width: 24%; height: 31%;
+      transform-origin: 50% 100%;
+      animation: cat-on-train 2.8s ease-in-out infinite;
+    }
+    .cat-curl {
+      position: absolute;
+      left: 13%; bottom: 0;
+      width: 79%; height: 63%;
+      border: 5px solid #fff0dc;
+      border-radius: 50%;
+      background: #f3deca;
+      box-shadow: inset -5px -5px #dfc5b8;
+    }
+    .cat-curl::after {
+      content: "";
+      position: absolute;
+      right: 2%; top: 13%;
+      width: 40%; height: 55%;
+      border: 4px solid #fff0dc;
+      border-left-color: transparent;
+      border-radius: 50%;
+      transform: rotate(25deg);
+    }
+    .sleeping-head {
+      position: absolute;
+      z-index: 2;
+      left: 4%; top: 6%;
+      width: 55%; height: 62%;
+      border-radius: 46% 46% 43% 43%;
+      background: #fff0dc;
+      box-shadow: inset -5px -4px #e7cdbd;
+    }
+    .sleeping-ear {
+      position: absolute;
+      top: -17%;
+      width: 36%; height: 42%;
+      background: #fff0dc;
+      clip-path: polygon(0 100%, 23% 0, 100% 75%);
+    }
+    .sleeping-ear.left { left: 1%; transform: rotate(-5deg); }
+    .sleeping-ear.right { right: 0; transform: scaleX(-1) rotate(-5deg); }
+    .closed-eye {
+      position: absolute;
+      top: 54%;
+      width: 19%; height: 7%;
+      border-bottom: 2px solid #665266;
+      border-radius: 50%;
+    }
+    .closed-eye.left { left: 23%; }
+    .closed-eye.right { right: 20%; }
+    .sleeping-nose {
+      position: absolute;
+      left: 47%; top: 65%;
+      width: 8%; height: 7%;
+      border-radius: 50%;
+      background: #d88794;
+    }
+    .sleeping-zzz {
+      position: absolute;
+      left: 57%; top: -27%;
+      color: #fff4c9;
+      font: italic 700 clamp(12px, 2.2vw, 24px) Georgia, serif;
+      text-shadow: 2px 2px #a26d88;
+      animation: float-up 2s ease-in-out infinite;
+    }
+    .music-note {
+      position: absolute;
+      color: #fff6cf;
+      font-family: Georgia, serif;
+      font-size: clamp(22px, 5vw, 56px);
+      text-shadow: 2px 3px #be829c;
+    }
+    .music-note.n1 { left: 28%; top: 29%; }
+    .music-note.n2 { right: 24%; top: 43%; font-size: clamp(18px, 3.8vw, 42px); }
+    .music-note.n3 { right: 35%; bottom: 16%; font-size: clamp(15px, 3vw, 30px); }
+    .active .music-note { animation: music-drift 2.8s ease-in-out infinite; }
+    .active .n2 { animation-delay: .7s; }
+    .active .n3 { animation-delay: 1.2s; }
+    .active .tree { animation: scenery-sway 3s ease-in-out infinite; }
+
+    /* Scene 3: a heartbroken late-night listening corner. */
+    .bedroom-scene {
+      display: none;
+      background: linear-gradient(180deg, #e8d8da 0 78%, #c6aeb1 78% 100%);
+    }
+    .bedroom-glow {
+      position: absolute;
+      left: 15%; top: -43%;
+      width: 68%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f3d9d6;
+      opacity: .45;
+    }
+    .bedroom-floor {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 20%;
+      border-top: 4px solid #ad929b;
+      background: repeating-linear-gradient(90deg, #c8aeb0 0 17%, #bda3a8 17.4% 18%);
+    }
+    .bedroom-rug {
+      position: absolute;
+      left: 24%; bottom: 2%;
+      width: 54%; height: 9%;
+      border-radius: 50%;
+      background: #a98e9c;
+      opacity: .62;
+    }
+    .open-window {
+      position: absolute;
+      z-index: 1;
+      left: 22%; top: 8%;
+      width: 56%; height: 68%;
+      border: clamp(6px, 1.2vw, 12px) solid #c9949d;
+      border-bottom-width: clamp(10px, 1.8vw, 18px);
+      border-radius: 7px 7px 3px 3px;
+      background: linear-gradient(155deg, #293650, #475775 65%, #9a8294);
+      box-shadow: 0 8px 0 #a77583, inset 0 0 0 3px #e6c9c5;
+    }
+    .window-moon {
+      position: absolute;
+      right: 15%; top: 12%;
+      width: 11%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f7e7bd;
+      box-shadow: 0 0 20px 8px #f3ddaa55;
+      animation: moon-breathe 7s ease-in-out infinite;
+    }
+    .sky-star {
+      position: absolute;
+      color: #fff1c8;
+      font-size: clamp(7px, 1.2vw, 13px);
+      text-shadow: 0 0 7px #ffecc688;
+      animation: star-twinkle 4.4s ease-in-out infinite;
+    }
+    .sky-star.s1 { left: 16%; top: 18%; }
+    .sky-star.s2 { left: 33%; top: 42%; animation-delay: 1.1s; }
+    .sky-star.s3 { right: 12%; top: 51%; animation-delay: 2.2s; }
+    .sky-star.s4 { left: 56%; top: 15%; animation-delay: .6s; }
+    .sky-star.s5 { right: 35%; top: 35%; animation-delay: 1.8s; }
+    .window-shutter {
+      position: absolute;
+      z-index: 3;
+      top: -2%;
+      width: 14%;
+      height: 102%;
+      background: linear-gradient(90deg, #e1b4b5, #cc929e);
+      box-shadow: inset 0 0 0 3px #ebceca, 0 4px 8px #33293733;
+    }
+    .window-shutter.left {
+      left: -13%;
+      transform: skewY(-9deg);
+      transform-origin: right center;
+      border-radius: 7px 0 0 4px;
+    }
+    .window-shutter.right {
+      right: -13%;
+      transform: skewY(9deg);
+      transform-origin: left center;
+      border-radius: 0 7px 4px 0;
+    }
+    .window-crossbar {
+      position: absolute;
+      z-index: 2;
+      background: #e8c8bf;
+      box-shadow: 0 0 0 2px #ad7888;
+    }
+    .window-crossbar.vertical { left: 50%; top: 0; bottom: 0; width: 2.5%; }
+    .window-crossbar.horizontal { left: 0; right: 0; top: 51%; height: 2.5%; }
+    .window-sill {
+      position: absolute;
+      z-index: 5;
+      left: -4%; right: -4%; bottom: -5%;
+      height: 8%;
+      border-radius: 4px;
+      background: linear-gradient(#e9d0c5, #c59ca0);
+      box-shadow: 0 6px 0 #986f7b, 0 9px 15px #30263555;
+    }
+    .bedroom-curtain {
+      position: absolute;
+      z-index: 2;
+      top: 8%;
+      width: 8%;
+      height: 62%;
+      border-radius: 0 0 48% 42%;
+      background: repeating-linear-gradient(90deg, #ad8798 0 22%, #c499a6 24% 48%);
+      box-shadow: inset 0 0 0 2px #e1bcc0, 0 6px 12px #45374333;
+      transform-origin: 50% 0;
+    }
+    .bedroom-curtain.left {
+      left: 16%;
+      animation: curtain-left-breeze 8s ease-in-out infinite;
+    }
+    .bedroom-curtain.right {
+      right: 16%;
+      animation: curtain-right-breeze 9s ease-in-out infinite;
+    }
+    .window-girl {
+      position: absolute;
+      z-index: 4;
+      left: 35%; bottom: 3%;
+      width: 36%; height: 79%;
+    }
+    .window-girl-hair {
+      position: absolute;
+      z-index: 1;
+      left: 28%; top: 4%;
+      width: 67%; height: 89%;
+      border-radius: 54% 48% 38% 40%;
+      background: #332d3d;
+      box-shadow: inset -6px -4px #292636;
+      transform-origin: 50% 12%;
+      animation: hair-breeze 7.5s ease-in-out infinite;
+    }
+    .window-girl-hair::after {
+      content: "";
+      position: absolute;
+      right: -7%; top: 27%;
+      width: 34%; height: 79%;
+      border-radius: 0 0 58% 48%;
+      background: #332d3d;
+      transform-origin: 10% 5%;
+      animation: hair-lock-breeze 6.5s ease-in-out infinite;
+    }
+    .window-girl-body {
+      position: absolute;
+      z-index: 2;
+      left: 18%; top: 37%;
+      width: 65%; height: 48%;
+      border-radius: 42% 44% 18% 16%;
+      background: linear-gradient(135deg, #b99aa8, #927b91);
+      box-shadow: inset -7px -4px #79687f;
+      transform-origin: 50% 100%;
+      animation: sad-breath 6s ease-in-out infinite;
+    }
+    .window-girl-head {
+      position: absolute;
+      z-index: 3;
+      left: 31%; top: 12%;
+      width: 42%; height: 30%;
+      border-radius: 48% 48% 45% 45%;
+      background: #dfad9e;
+      box-shadow: inset -4px -3px #c9948e;
+      transform-origin: 75% 90%;
+      animation: sad-head-sway 9s ease-in-out infinite;
+    }
+    .window-girl-bangs {
+      position: absolute;
+      z-index: 4;
+      left: 28%; top: 8%;
+      width: 51%; height: 18%;
+      border-radius: 70% 55% 20% 20%;
+      background: #332d3d;
+      transform: rotate(-12deg);
+    }
+    .window-girl-eye {
+      position: absolute;
+      left: 12%; top: 55%;
+      width: 14%; height: 5%;
+      border-bottom: 2px solid #554351;
+      border-radius: 50%;
+    }
+    .window-girl-nose {
+      position: absolute;
+      left: 0; top: 62%;
+      width: 11%; height: 10%;
+      border-left: 2px solid #c88d88;
+      border-bottom: 2px solid #c88d88;
+      border-radius: 0 0 0 5px;
+      transform: rotate(-15deg);
+    }
+    .window-headphones {
+      position: absolute;
+      z-index: 5;
+      left: 25%; top: 7%;
+      width: 53%; height: 34%;
+      border: 5px solid #596074;
+      border-bottom: 0;
+      border-radius: 50% 50% 0 0;
+    }
+    .window-headphone-cup {
+      position: absolute;
+      z-index: 6;
+      top: 20%;
+      width: 14%; height: 21%;
+      border: 3px solid #e4c9bd;
+      border-radius: 9px;
+      background: #7e8497;
+      box-shadow: inset 0 0 0 2px #5c6178;
+    }
+    .window-headphone-cup.left { left: 23%; }
+    .window-headphone-cup.right { right: 20%; }
+    .window-girl-arm {
+      position: absolute;
+      z-index: 4;
+      left: 3%; top: 59%;
+      width: 46%; height: 10%;
+      border-radius: 20px;
+      background: #a78b9e;
+      transform: rotate(17deg);
+    }
+    .window-girl-hand {
+      position: absolute;
+      z-index: 5;
+      left: 5%; top: 64%;
+      width: 15%; height: 7%;
+      border-radius: 50%;
+      background: #dfad9e;
+    }
+    .window-girl-legs {
+      position: absolute;
+      z-index: 3;
+      left: 13%; bottom: 0;
+      width: 84%; height: 27%;
+      border-radius: 45% 48% 13px 13px;
+      background: #666d83;
+      box-shadow: inset -4px -3px #555c74;
+      transform: rotate(8deg);
+    }
+    .window-girl-legs::after {
+      content: "";
+      position: absolute;
+      left: -15%; top: 20%;
+      width: 79%; height: 72%;
+      border-radius: 48% 12px 12px 48%;
+      background: #7b8093;
+      transform: rotate(-12deg);
+    }
+    .warm-mug {
+      position: absolute;
+      z-index: 7;
+      left: -2%; top: 61%;
+      width: 18%; height: 14%;
+      border: 3px solid #ebd8cc;
+      border-radius: 3px 3px 8px 8px;
+      background: linear-gradient(90deg, #c78e8c, #e5b2a0);
+      box-shadow: inset -4px -3px #b97e85, 0 3px 5px #29233344;
+    }
+    .warm-mug::after {
+      content: "";
+      position: absolute;
+      right: -38%; top: 16%;
+      width: 34%; height: 47%;
+      border: 3px solid #ebd8cc;
+      border-left: 0;
+      border-radius: 0 10px 10px 0;
+    }
+    .mug-steam {
+      position: absolute;
+      top: -48%;
+      width: 22%; height: 44%;
+      border-left: 2px solid #f8e9d7;
+      border-radius: 50%;
+      opacity: .8;
+      animation: steam-curl 3.8s ease-in-out infinite;
+    }
+    .mug-steam.one { left: 23%; }
+    .mug-steam.two { left: 57%; height: 52%; animation-delay: 1.4s; }
+    .headphone-note {
+      position: absolute;
+      z-index: 8;
+      color: #f6dfbd;
+      font: italic 700 clamp(13px, 2vw, 22px) Georgia, serif;
+      text-shadow: 0 2px 7px #f2d8b866;
+      opacity: 0;
+      animation: note-leaves-headphones 6s ease-in-out infinite;
+    }
+    .headphone-note.one { left: 72%; top: 13%; }
+    .headphone-note.two { left: 84%; top: 26%; animation-delay: 2.7s; }
+    .headphone-note.three { left: 66%; top: 32%; animation-delay: 4.3s; }
+    .window-sill {
+      position: absolute;
+      z-index: 9;
+      left: -4%; right: -4%; bottom: -5%;
+      height: 8%;
+      border-radius: 4px;
+      background: linear-gradient(#e9d0c5, #c59ca0);
+      box-shadow: 0 6px 0 #986f7b, 0 9px 15px #30263555;
+    }
+    .nightstand {
+      position: absolute;
+      right: 5%; bottom: 18%;
+      width: 13%; height: 25%;
+      border-radius: 4px 4px 0 0;
+      background: #a9878f;
+      box-shadow: inset -6px 0 #927580, 0 5px 0 #765f70;
+    }
+    .nightstand::before {
+      content: "";
+      position: absolute;
+      left: -13%; top: -9%;
+      width: 126%; height: 12%;
+      border-radius: 4px;
+      background: #dfc6bb;
+    }
+    .bedside-lamp {
+      position: absolute;
+      left: 27%; top: -44%;
+      width: 48%; height: 43%;
+      border-radius: 50% 50% 10% 10%;
+      background: #e8cb91;
+      box-shadow: 0 0 24px #f4d99388;
+      animation: lamp-flicker 7.5s ease-in-out infinite;
+    }
+    .bedside-lamp::after {
+      content: "";
+      position: absolute;
+      left: 46%; top: 95%;
+      width: 8%; height: 75%;
+      background: #796778;
+      box-shadow: -14px 18px 0 7px #796778;
+    }
+    .bedroom-plant {
+      position: absolute;
+      left: 5%; bottom: 19%;
+      width: 13%; height: 24%;
+    }
+    .bedroom-plant .pot {
+      left: 26%; bottom: 0;
+      width: 48%; height: 40%;
+      background: #b78582;
+    }
+    .bedroom-plant .stem { height: 64%; bottom: 34%; }
+    .bedroom-plant .leaf { background: #809082; transform-origin: 50% 90%; }
+    .bedroom-plant .leaf.l1 { animation: bedroom-leaf-one 7s ease-in-out infinite; }
+    .bedroom-plant .leaf.l2 { animation: bedroom-leaf-two 8s ease-in-out infinite; }
+    .bedroom-plant .leaf.l3 { animation: bedroom-leaf-three 6.5s ease-in-out infinite; }
+    .record-player {
+      position: absolute;
+      z-index: 6;
+      left: 68%; bottom: 4%;
+      width: 17%; height: 14%;
+      border: 3px solid #e1c6bd;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #8d798a, #655d76);
+      box-shadow: 0 5px 0 #49465e, 0 8px 12px #30263544;
+    }
+    .vinyl-record {
+      position: absolute;
+      left: 12%; top: 8%;
+      width: 69%; height: 84%;
+      border: 2px solid #343443;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #d6b59c 0 8%, #554d61 9% 13%, transparent 14%),
+        repeating-radial-gradient(circle, #282a38 0 2px, #42404f 3px 4px);
+      box-shadow: 0 0 0 2px #a498a2;
+      animation: record-spin 5s linear infinite;
+    }
+    .tonearm {
+      position: absolute;
+      z-index: 2;
+      right: 8%; top: 14%;
+      width: 7%; height: 49%;
+      border-radius: 5px;
+      background: #e1d0c1;
+      transform: rotate(-23deg);
+      transform-origin: 50% 0;
+    }
+    .tonearm::before {
+      content: "";
+      position: absolute;
+      left: -65%; bottom: -2%;
+      width: 230%; height: 20%;
+      border-radius: 4px;
+      background: #d4b59e;
+    }
+    /* Scene 4: two sleepy cats tucked into a tiled rooftop. */
+    .finale {
+      display: none;
+      background:
+        radial-gradient(ellipse at 50% 82%, #7c718a 0, transparent 45%),
+        linear-gradient(180deg, #252b43, #44435b 72%, #776176);
+    }
+    .roof-star {
+      position: absolute;
+      color: #f6e8c8;
+      text-shadow: 0 0 9px #f6e8c866;
+      animation: star-twinkle 4.5s ease-in-out infinite;
+    }
+    .roof-star.s1 { left: 12%; top: 18%; font-size: clamp(10px, 1.7vw, 18px); }
+    .roof-star.s2 { left: 28%; top: 30%; animation-delay: 1s; }
+    .roof-star.s3 { right: 14%; top: 17%; font-size: clamp(12px, 1.8vw, 20px); animation-delay: 2s; }
+    .roof-star.s4 { right: 32%; top: 28%; animation-delay: .5s; }
+    .roof-star.s5 { left: 45%; top: 12%; font-size: clamp(8px, 1.3vw, 15px); animation-delay: 1.7s; }
+    .roof-moon {
+      position: absolute;
+      right: 13%; top: 11%;
+      width: 10%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f3e0b4;
+      box-shadow: 0 0 28px 10px #f3e0b433;
+    }
+    .roof-moon::after {
+      content: "";
+      position: absolute;
+      left: 22%; top: -7%;
+      width: 89%; height: 89%;
+      border-radius: 50%;
+      background: #30364c;
+    }
+    .roof-house {
+      position: absolute;
+      left: 10%; right: 10%; bottom: 0;
+      height: 48%;
+      border-radius: 7px 7px 0 0;
+      background: linear-gradient(90deg, #383546, #514356 50%, #39374a);
+      box-shadow: inset 0 12px #645168;
+    }
+    .roof {
+      position: absolute;
+      z-index: 2;
+      left: -5%; bottom: -5%;
+      width: 110%; height: 70%;
+      clip-path: polygon(0 42%, 50% 0, 100% 42%, 100% 100%, 0 100%);
+      background:
+        repeating-linear-gradient(0deg, transparent 0 18px, #794d59 19px 21px),
+        repeating-linear-gradient(90deg, #b66c6c 0 8%, #cb8277 8% 16%);
+      filter: drop-shadow(0 -5px 0 #e1aaa0);
+    }
+    .roof-edge {
+      position: absolute;
+      left: 0; right: 0; top: 41%;
+      height: 5%;
+      border-radius: 50%;
+      background: #e0a095;
+      box-shadow: 0 4px 0 #8b5863;
+    }
+    .roof-cat {
+      position: absolute;
+      z-index: 3;
+      width: 25%; height: 24%;
+      transform-origin: 50% 80%;
+      animation: roof-cat-breathe 6.5s ease-in-out infinite;
+    }
+    .roof-cat.first { left: 25%; top: 37%; }
+    .roof-cat.second { left: 57%; top: 44%; width: 23%; height: 22%; animation-delay: 1.4s; }
+    .roof-cat-body {
+      position: absolute;
+      left: 18%; bottom: 4%;
+      width: 73%; height: 59%;
+      border-radius: 48% 48% 40% 40%;
+      background: #f0dfc9;
+      box-shadow: inset -7px -5px #d2bcae;
+    }
+    .roof-cat.dark .roof-cat-body { background: #413d4d; box-shadow: inset -7px -5px #302e3d; }
+    .roof-cat-head {
+      position: absolute;
+      z-index: 2;
+      left: 12%; top: 14%;
+      width: 48%; height: 52%;
+      border-radius: 48% 48% 45% 45%;
+      background: #f5e8d5;
+      box-shadow: inset -5px -3px #d7c2b4;
+    }
+    .roof-cat.dark .roof-cat-head { background: #494554; box-shadow: inset -5px -3px #34313f; }
+    .roof-cat-ear {
+      position: absolute;
+      top: -20%;
+      width: 37%; height: 43%;
+      background: #f5e8d5;
+      clip-path: polygon(0 100%, 23% 0, 100% 78%);
+    }
+    .roof-cat.dark .roof-cat-ear { background: #494554; }
+    .roof-cat-ear.left { left: 1%; transform: rotate(-5deg); }
+    .roof-cat-ear.right { right: 0; transform: scaleX(-1) rotate(-5deg); }
+    .roof-cat-ear::after {
+      content: "";
+      position: absolute;
+      inset: 30% 24% 17%;
+      background: #c88e99;
+      clip-path: polygon(0 100%, 24% 0, 100% 78%);
+    }
+    .roof-cat-eye {
+      position: absolute;
+      top: 55%;
+      width: 19%; height: 7%;
+      border-bottom: 2px solid #6b5660;
+      border-radius: 50%;
+    }
+    .roof-cat-eye.left { left: 21%; }
+    .roof-cat-eye.right { right: 19%; }
+    .roof-cat-nose {
+      position: absolute;
+      left: 47%; top: 65%;
+      width: 8%; height: 7%;
+      border-radius: 50%;
+      background: #d795a0;
+    }
+    .roof-cat-tail {
+      position: absolute;
+      right: 0; bottom: 16%;
+      width: 38%; height: 43%;
+      border: 7px solid #f0dfc9;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      transform: rotate(17deg);
+    }
+    .roof-cat.dark .roof-cat-tail { border-top-color: #413d4d; border-right-color: #413d4d; }
+    .roof-cat-paw {
+      position: absolute;
+      z-index: 3;
+      left: 37%; bottom: 10%;
+      width: 30%; height: 17%;
+      border-radius: 50%;
+      background: #f0dfc9;
+    }
+    .roof-cat.dark .roof-cat-paw { background: #494554; }
+    .roof-cat-zzz {
+      position: absolute;
+      left: 57%; top: -4%;
+      color: #f6e6bd;
+      font: italic 700 clamp(12px, 2vw, 22px) Georgia, serif;
+      text-shadow: 1px 2px #443a4c;
+      animation: sleep-zzz 3.8s ease-in-out infinite;
+    }
+    .roof-cat.second .roof-cat-zzz { animation-delay: 1.8s; }
+
+    /* Scene 5: a plane glides over a quiet city skyline. */
+    .city-flight {
+      background:
+        radial-gradient(circle at 82% 18%, #f6dfb2 0 4%, transparent 4.5%),
+        linear-gradient(180deg, #293451 0%, #4b4d70 70%, #9c7377 100%);
+    }
+    .city-star {
+      position: absolute;
+      color: #f7eccb;
+      text-shadow: 0 0 8px #f7eccb88;
+      animation: star-twinkle 4s ease-in-out infinite;
+    }
+    .city-star.c1 { left: 8%; top: 16%; }
+    .city-star.c2 { left: 24%; top: 10%; animation-delay: 1.2s; }
+    .city-star.c3 { right: 28%; top: 13%; animation-delay: 2.1s; }
+    .city-star.c4 { right: 8%; top: 29%; animation-delay: .7s; }
+    .city-skyline {
+      position: absolute;
+      z-index: 1;
+      left: 0; right: 0; bottom: 0;
+      height: 54%;
+      display: flex;
+      align-items: flex-end;
+      gap: 1.2%;
+      padding: 0 3%;
+    }
+    .building {
+      position: relative;
+      flex: 1;
+      min-width: 7%;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 17%, #d8b6aa55 17% 23%, transparent 23% 33%),
+        repeating-linear-gradient(0deg, transparent 0 18%, #d8b6aa55 18% 24%, transparent 24% 34%),
+        linear-gradient(90deg, #49465c, #62596b);
+      border-radius: 3px 3px 0 0;
+      box-shadow: inset -8px 0 #3d3c50;
+    }
+    .building.b1 { height: 58%; }
+    .building.b2 { height: 82%; }
+    .building.b3 { height: 48%; }
+    .building.b4 { height: 68%; }
+    .building.b5 { height: 94%; }
+    .building.b6 { height: 63%; }
+    .building.b7 { height: 76%; }
+    .building.b8 { height: 52%; }
+    .building.b9 { height: 87%; }
+    .building::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: -18%;
+      width: 3px; height: 18%;
+      background: #b89a9c;
+      box-shadow: 0 -4px 0 #e8c29b;
+      transform: translateX(-50%);
+    }
+    .city-haze {
+      position: absolute;
+      z-index: 2;
+      left: 0; right: 0; bottom: 0;
+      height: 18%;
+      background: linear-gradient(180deg, transparent, #d0a3a655);
+    }
+    .airplane {
+      position: absolute;
+      z-index: 5;
+      left: -22%;
+      top: 26%;
+      width: 17%;
+      height: 7.5%;
+      animation: airplane-fly 8s linear infinite;
+      filter: drop-shadow(0 5px 3px #1f294955);
+    }
+    .airplane-body {
+      position: absolute;
+      left: 8%; top: 38%;
+      width: 84%; height: 24%;
+      border-radius: 70% 90% 60% 50%;
+      background: linear-gradient(180deg, #f3ead8, #bfc1cb);
+      transform: rotate(-4deg);
+      box-shadow: inset 0 -3px #8d91a1;
+    }
+    .airplane-body::after {
+      content: "";
+      position: absolute;
+      right: -5%; top: 18%;
+      width: 12%; height: 64%;
+      border-radius: 50%;
+      background: #dfe2e7;
+    }
+    .airplane-wing {
+      position: absolute;
+      left: 43%; top: 18%;
+      width: 25%; height: 68%;
+      clip-path: polygon(0 48%, 100% 0, 86% 100%, 14% 82%);
+      background: #d2d4dc;
+      transform: rotate(-8deg);
+    }
+    .airplane-wing.lower {
+      left: 36%; top: 58%;
+      width: 23%; height: 42%;
+      clip-path: polygon(0 0, 100% 55%, 75% 100%, 8% 75%);
+      background: #9e9fac;
+    }
+    .airplane-tail {
+      position: absolute;
+      left: 7%; top: 12%;
+      width: 17%; height: 48%;
+      clip-path: polygon(100% 100%, 0 10%, 10% 0, 100% 56%);
+      background: #b9bbc6;
+      transform: rotate(-4deg);
+    }
+    .airplane-window {
+      position: absolute;
+      z-index: 2;
+      left: 55%; top: 43%;
+      width: 3.5%; aspect-ratio: 1;
+      border-radius: 50%;
+      background: #59627a;
+      box-shadow: 9px 0 #59627a, 18px 0 #59627a, 27px 0 #59627a;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding-top: 19px;
+    }
+    .nav-button {
+      min-width: 96px;
+      padding: 12px 14px;
+      border: 1px solid #705766;
+      border-radius: 999px;
+      background: #302735;
+      color: #f1d8df;
+      cursor: pointer;
+      font: 700 .7rem "Trebuchet MS", sans-serif;
+      letter-spacing: .08em;
+      transition: transform .18s ease, background .18s ease, opacity .18s ease;
+    }
+    .nav-button:hover:not(:disabled) { transform: translateY(-2px); background: #463644; }
+    .nav-button:active:not(:disabled) { transform: translateY(1px); }
+    .nav-button:focus-visible { outline: 3px solid #fff0cf; outline-offset: 4px; }
+    .nav-button:disabled { opacity: .38; cursor: not-allowed; }
+    .play-button {
+      min-width: 154px;
+      padding: 13px 26px;
+      border: 0;
+      border-radius: 999px;
+      background: #e6b7c6;
+      box-shadow: 0 5px 0 #a66e83, 0 9px 22px #0004;
+      color: #382c3b;
+      cursor: pointer;
+      font: 800 .78rem "Trebuchet MS", sans-serif;
+      letter-spacing: .18em;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .play-button:hover { transform: translateY(-2px); background: #f0cad4; }
+    .play-button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a66e83; }
+    .play-button:focus-visible { outline: 3px solid #fff0cf; outline-offset: 5px; }
+    .caption {
+      margin: 13px 0 0;
+      color: #a99aaa;
+      text-align: center;
+      font-size: .72rem;
+      letter-spacing: .04em;
+    }
+
+    @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+    @keyframes float-up { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-11px) rotate(4deg); } }
+    @keyframes blink { 0%, 43%, 48%, 100% { height: 4%; top: 44%; } 45%, 46% { height: 1%; top: 46%; } }
+    @keyframes face-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.08); } }
+    @keyframes train-roll { 0%, 100% { transform: translateX(-2%); } 50% { transform: translateX(2%); } }
+    @keyframes wheel-turn { to { transform: rotate(360deg); } }
+    @keyframes cat-on-train { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4%) rotate(1deg); } }
+    @keyframes scenery-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+    @keyframes airplane-fly {
+      0% { left: -22%; transform: translateY(12px) rotate(-2deg); }
+      25% { transform: translateY(-8px) rotate(1deg); }
+      55% { transform: translateY(6px) rotate(-1deg); }
+      100% { left: 108%; transform: translateY(-14px) rotate(2deg); }
+    }
+    @keyframes sad-breath { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-1.1%) rotate(-1deg); } }
+    @keyframes sad-head-sway { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-8deg) translateY(1%); } }
+    @keyframes hair-breeze { 0%, 100% { transform: translateX(0) rotate(-1deg); } 50% { transform: translateX(2%) rotate(2deg); } }
+    @keyframes hair-lock-breeze { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(4deg); } }
+    @keyframes curtain-left-breeze { 0%, 100% { transform: rotate(2deg) skewY(-4deg); } 50% { transform: rotate(-2deg) skewY(-4deg); } }
+    @keyframes curtain-right-breeze { 0%, 100% { transform: rotate(-2deg) skewY(4deg); } 50% { transform: rotate(2deg) skewY(4deg); } }
+    @keyframes moon-breathe { 0%, 100% { box-shadow: 0 0 18px 6px #f3ddaa44; filter: brightness(.97); } 50% { box-shadow: 0 0 29px 12px #f3ddaa77; filter: brightness(1.08); } }
+    @keyframes star-twinkle { 0%, 100% { opacity: .35; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.18); } }
+    @keyframes note-leaves-headphones { 0% { opacity: 0; transform: translate(0, 8px) scale(.65) rotate(-10deg); } 15% { opacity: .9; } 75% { opacity: .72; } 100% { opacity: 0; transform: translate(26px, -34px) scale(1.05) rotate(14deg); } }
+    @keyframes steam-curl { 0% { opacity: 0; transform: translateY(8px) rotate(-12deg) scale(.75); } 30% { opacity: .72; } 70% { opacity: .5; } 100% { opacity: 0; transform: translateY(-13px) rotate(14deg) scale(1.1); } }
+    @keyframes lamp-flicker { 0%, 100% { opacity: .82; filter: brightness(.96); } 46% { opacity: .9; filter: brightness(1.03); } 52% { opacity: .76; filter: brightness(.92); } 58% { opacity: .9; filter: brightness(1.03); } }
+    @keyframes bedroom-leaf-one { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(34deg); } }
+    @keyframes bedroom-leaf-two { 0%, 100% { transform: rotate(-50deg) scaleX(-1); } 50% { transform: rotate(-44deg) scaleX(-1); } }
+    @keyframes bedroom-leaf-three { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(11deg); } }
+    @keyframes record-spin { to { transform: rotate(360deg); } }
+    @keyframes roof-cat-breathe { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3%) rotate(1deg); } }
+    @keyframes sleep-zzz { 0%, 100% { opacity: .12; transform: translateY(5px) rotate(-5deg); } 50% { opacity: .9; transform: translateY(-7px) rotate(4deg); } }
+    @keyframes music-drift { 0%, 100% { transform: translateY(7px) rotate(-8deg); opacity: .72; } 50% { transform: translateY(-13px) rotate(9deg); opacity: 1; } }
+
+    @media (max-width: 540px) {
+      body {
+        min-height: 100svh;
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      }
+      .stage { border-radius: 9px; }
+      .heading {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .scene-label { max-width: 100%; padding: 6px 9px; font-size: .62rem; }
+      .controls { gap: 8px; padding-top: 15px; }
+      .nav-button {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 6px;
+        font-size: .64rem;
+      }
+      .play-button {
+        flex: 1.6;
+        min-width: 0;
+        padding: 11px 8px;
+        font-size: .7rem;
+        letter-spacing: .1em;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="player">
+    <header class="heading">
+      <div class="scene-label" id="sceneLabel" aria-live="polite">SCENE 01 · SLEEPY DESK</div>
+    </header>
+
+    <div class="stage" id="stage" aria-label="Panggung animasi Little Dream">
+      <section class="scene room active" data-scene="0" aria-label="Kamar pastel dengan komputer CRT dan kucing hitam yang tidur">
+        <div class="wall-glow"></div>
+        <div class="window"></div>
+        <div class="curtain left"></div><div class="curtain right"></div>
+        <div class="calendar"><small>MON · TUE · WED</small>12</div>
+        <div class="pot-table"></div>
+        <div class="plant">
+          <div class="stem"></div>
+          <i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i><i class="leaf l4"></i>
+          <div class="pot"></div>
+        </div>
+        <div class="rug"></div>
+        <div class="cat-chair" aria-hidden="true"></div>
+        <div class="desk-cat" aria-hidden="true">
+          <div class="desk-cat-tail"></div>
+          <div class="desk-cat-body"></div>
+          <div class="desk-cat-head">
+            <i class="desk-cat-ear left"></i><i class="desk-cat-ear right"></i>
+            <i class="desk-cat-eye left"></i><i class="desk-cat-eye right"></i>
+            <i class="desk-cat-muzzle"></i><i class="desk-cat-nose"></i>
+          </div>
+          <div class="desk-cat-paw"></div>
+        </div>
+        <div class="desk"></div>
+        <div class="books"><i class="book"></i><i class="book"></i><i class="book"></i></div>
+        <div class="monitor">
+          <div class="screen">
+            <div class="face">
+              <i class="eye left"></i><i class="eye right"></i>
+              <i class="blush left"></i><i class="blush right"></i><i class="mouth"></i>
+            </div>
+            <div class="zzz" aria-hidden="true">Zzz</div>
+          </div>
+        </div>
+        <div class="monitor-base"></div>
+        <div class="note"></div>
+        <div class="keyboard"></div>
+        <div class="wall-line"></div>
+      </section>
+
+      <section class="scene cat-dream" data-scene="1" aria-label="Kucing tidur di atas atap kereta commuter modern yang berjalan">
+        <div class="dream-moon"></div>
+        <div class="cloud one"></div><div class="cloud two"></div>
+        <div class="landscape" aria-hidden="true">
+          <div class="hill far"></div><div class="hill near"></div>
+          <div class="tree t1"></div><div class="tree t2"></div>
+        </div>
+        <div class="track-bed" aria-hidden="true"></div>
+        <div class="train" aria-hidden="true">
+          <div class="train-roof"></div>
+          <div class="sleeping-cat">
+            <div class="cat-curl"></div>
+            <div class="sleeping-head">
+              <i class="sleeping-ear left"></i><i class="sleeping-ear right"></i>
+              <i class="closed-eye left"></i><i class="closed-eye right"></i>
+              <i class="sleeping-nose"></i>
+            </div>
+            <span class="sleeping-zzz">Zzz</span>
+          </div>
+          <div class="train-body"></div>
+          <div class="train-window w1"></div><div class="train-window w2"></div>
+          <div class="train-window w3"></div><div class="train-window w4"></div>
+          <div class="train-nose"></div><div class="train-cab-window"></div><div class="train-light"></div>
+          <div class="wheel w1"></div><div class="wheel w2"></div><div class="wheel w3"></div>
+        </div>
+        <span class="music-note n1" aria-hidden="true">♪</span>
+        <span class="music-note n2" aria-hidden="true">♫</span>
+        <span class="music-note n3" aria-hidden="true">♪</span>
+      </section>
+
+      <section class="scene bedroom-scene" data-scene="2" aria-label="Wanita patah hati mendengarkan musik sambil duduk di ambang jendela pada malam hari">
+        <div class="bedroom-glow"></div>
+        <div class="bedroom-floor"></div>
+        <div class="bedroom-rug"></div>
+        <div class="bedroom-plant" aria-hidden="true">
+          <div class="stem"></div>
+          <i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i>
+          <div class="pot"></div>
+        </div>
+        <div class="bedroom-curtain left" aria-hidden="true"></div>
+        <div class="bedroom-curtain right" aria-hidden="true"></div>
+        <div class="open-window" aria-hidden="true">
+          <div class="window-moon"></div>
+          <span class="sky-star s1">✦</span><span class="sky-star s2">✧</span>
+          <span class="sky-star s3">✦</span><span class="sky-star s4">✧</span><span class="sky-star s5">✦</span>
+          <div class="window-shutter left"></div><div class="window-shutter right"></div>
+          <div class="window-crossbar vertical"></div><div class="window-crossbar horizontal"></div>
+          <div class="window-girl">
+            <div class="window-girl-hair"></div>
+            <div class="window-girl-body"></div>
+            <div class="window-girl-head"><i class="window-girl-eye"></i><i class="window-girl-nose"></i></div>
+            <div class="window-girl-bangs"></div>
+            <div class="window-headphones"></div>
+            <div class="window-headphone-cup left"></div><div class="window-headphone-cup right"></div>
+            <div class="window-girl-arm"></div><div class="window-girl-hand"></div>
+            <div class="window-girl-legs"></div>
+            <div class="warm-mug"><i class="mug-steam one"></i><i class="mug-steam two"></i></div>
+            <span class="headphone-note one">♪</span>
+            <span class="headphone-note two">♫</span>
+            <span class="headphone-note three">♪</span>
+          </div>
+          <div class="window-sill"></div>
+        </div>
+        <div class="nightstand" aria-hidden="true"><div class="bedside-lamp"></div></div>
+        <div class="record-player" aria-hidden="true">
+          <div class="vinyl-record"></div>
+          <div class="tonearm"></div>
+        </div>
+      </section>
+
+      <section class="scene finale" data-scene="3" aria-label="Dua ekor kucing tidur di atas atap genteng pada malam hari">
+        <span class="roof-star s1" aria-hidden="true">✦</span>
+        <span class="roof-star s2" aria-hidden="true">✧</span>
+        <span class="roof-star s3" aria-hidden="true">✦</span>
+        <span class="roof-star s4" aria-hidden="true">✧</span>
+        <span class="roof-star s5" aria-hidden="true">✦</span>
+        <div class="roof-moon" aria-hidden="true"></div>
+        <div class="roof-house" aria-hidden="true"></div>
+        <div class="roof" aria-hidden="true">
+          <div class="roof-edge"></div>
+        </div>
+        <div class="roof-cat first" aria-hidden="true">
+          <div class="roof-cat-tail"></div><div class="roof-cat-body"></div>
+          <div class="roof-cat-head">
+            <i class="roof-cat-ear left"></i><i class="roof-cat-ear right"></i>
+            <i class="roof-cat-eye left"></i><i class="roof-cat-eye right"></i>
+            <i class="roof-cat-nose"></i>
+          </div>
+          <div class="roof-cat-paw"></div>
+          <span class="roof-cat-zzz">Zzz</span>
+        </div>
+        <div class="roof-cat dark second" aria-hidden="true">
+          <div class="roof-cat-tail"></div><div class="roof-cat-body"></div>
+          <div class="roof-cat-head">
+            <i class="roof-cat-ear left"></i><i class="roof-cat-ear right"></i>
+            <i class="roof-cat-eye left"></i><i class="roof-cat-eye right"></i>
+            <i class="roof-cat-nose"></i>
+          </div>
+          <div class="roof-cat-paw"></div>
+          <span class="roof-cat-zzz">Zzz</span>
+        </div>
+      </section>
+
+      <section class="scene city-flight" data-scene="4" aria-label="Pesawat melintas di atas gedung pada malam hari">
+        <span class="city-star c1" aria-hidden="true">✦</span>
+        <span class="city-star c2" aria-hidden="true">✧</span>
+        <span class="city-star c3" aria-hidden="true">✦</span>
+        <span class="city-star c4" aria-hidden="true">✧</span>
+        <div class="airplane" aria-hidden="true">
+          <div class="airplane-tail"></div>
+          <div class="airplane-body"></div>
+          <div class="airplane-wing"></div>
+          <div class="airplane-wing lower"></div>
+          <div class="airplane-window"></div>
+        </div>
+        <div class="city-skyline" aria-hidden="true">
+          <div class="building b1"></div>
+          <div class="building b2"></div>
+          <div class="building b3"></div>
+          <div class="building b4"></div>
+          <div class="building b5"></div>
+          <div class="building b6"></div>
+          <div class="building b7"></div>
+          <div class="building b8"></div>
+          <div class="building b9"></div>
+        </div>
+        <div class="city-haze" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <button class="nav-button" id="backButton" type="button" aria-label="Kembali ke scene sebelumnya" title="Scene sebelumnya">← BACK</button>
+      <button class="play-button" id="playButton" type="button">▶&nbsp; PLAY</button>
+      <button class="nav-button" id="nextButton" type="button" aria-label="Lanjut ke scene berikutnya" title="Scene berikutnya">NEXT →</button>
+    </div>
+    <p class="caption" id="caption">Tekan play dan ambil jeda kecil.</p>
+  </main>
+
+  <script>
+    (() => {
+      const scenes = Array.from(document.querySelectorAll(".scene"));
+      const labels = [
+        "SCENE 01 · SLEEPY DESK",
+        "SCENE 02 · SLEEPY TRAIN",
+        "SCENE 03 · QUIET HEART",
+        "SCENE 04 · ROOFTOP CATS",
+        "SCENE 05 · PLANE OVER CITY"
+      ];
+      const captions = [
+        "Tekan play dan ambil jeda kecil.",
+        "Kucing kecil tertidur di atas kereta yang melaju.",
+        "Malam hening, nada mengalun pelan.",
+        "Dua kucing kecil tertidur di bawah langit malam.",
+        "Pesawat melintas tenang di atas gedung malam."
+      ];
+      const sceneLabel = document.getElementById("sceneLabel");
+      const caption = document.getElementById("caption");
+      const button = document.getElementById("playButton");
+      const backButton = document.getElementById("backButton");
+      const nextButton = document.getElementById("nextButton");
+      let timer;
+      let current = 0;
+      let playing = false;
+
+      function updateControls() {
+        backButton.disabled = current === 0;
+        nextButton.disabled = current === scenes.length - 1;
+        if (playing) {
+          button.textContent = "♪  PLAYING";
+          button.setAttribute("aria-label", "Animasi sedang diputar");
+        } else if (current === scenes.length - 1) {
+          button.textContent = "↻  REPLAY";
+          button.setAttribute("aria-label", "Putar ulang animasi");
+        } else {
+          button.textContent = "▶  PLAY";
+          button.setAttribute("aria-label", "Putar animasi");
+        }
+      }
+
+      function showScene(index) {
+        current = index;
+        scenes.forEach((scene, i) => {
+          scene.classList.toggle("active", i === index);
+          scene.setAttribute("aria-hidden", i === index ? "false" : "true");
+        });
+        sceneLabel.textContent = labels[index];
+        caption.textContent = captions[index];
+        updateControls();
+      }
+
+      function stopAtEnd() {
+        playing = false;
+        updateControls();
+      }
+
+      function advance() {
+        if (current < scenes.length - 1) {
+          showScene(current + 1);
+          if (current === scenes.length - 1) {
+            timer = window.setTimeout(stopAtEnd, 2600);
+          } else {
+            timer = window.setTimeout(advance, 4000);
+          }
+        }
+      }
+
+      button.addEventListener("click", () => {
+        window.clearTimeout(timer);
+        if (playing) return;
+        if (current === scenes.length - 1) showScene(0);
+        playing = true;
+        updateControls();
+        timer = window.setTimeout(advance, 4000);
+      });
+
+      function navigateTo(index) {
+        window.clearTimeout(timer);
+        playing = false;
+        showScene(index);
+      }
+
+      backButton.addEventListener("click", () => navigateTo(current - 1));
+      nextButton.addEventListener("click", () => navigateTo(current + 1));
+      updateControls();
+    })();
+  </script>
+</body>
+</html>
